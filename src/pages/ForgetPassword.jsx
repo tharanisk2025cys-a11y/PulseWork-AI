@@ -14,7 +14,7 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
-} from "@/components/ui/Card";
+} from "@/components/ui/card";
 
 const forgotSchema = z.object({
   email: z.string().email("Please enter a valid email address"),

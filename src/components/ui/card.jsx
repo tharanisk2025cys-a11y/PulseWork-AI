@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-function Card({
+function card({
   className,
   size = "default",
   ...props
@@ -10,7 +10,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card mx-auto flex w-full max-w-md flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-[#F3CD97] py-(--card-spacing) text-[#49352B] ring-1 ring-[#E98B50]/40 shadow-lg [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "group/Card mx-auto flex w-full max-w-md flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-[#F3CD97] py-(--card-spacing) text-[#49352B] ring-1 ring-[#E98B50]/40 shadow-lg [--card-spacing:--spacing(4)] has-data-[slot=CardFooter]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
         className
       )}
       {...props}
@@ -24,9 +24,9 @@ function CardHeader({
 }) {
   return (
     <div
-      data-slot="card-header"
+      data-slot="CardHeader"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+        "group/CardHeader @container/CardHeader grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=CardAction]:grid-cols-[1fr_auto] has-data-[slot=CardDescription]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ function CardTitle({
 }) {
   return (
     <div
-      data-slot="card-title"
+      data-slot="CardTitle"
       className={cn(
         "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
         className
@@ -56,7 +56,7 @@ function CardDescription({
 }) {
   return (
     <div
-      data-slot="card-description"
+      data-slot="CardDescription"
      className={cn("text-sm text-[#755B48]", className)}
       {...props}
     />
@@ -69,7 +69,7 @@ function CardAction({
 }) {
   return (
     <div
-      data-slot="card-action"
+      data-slot="CardAction"
       className={cn(
         "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
         className
@@ -85,7 +85,7 @@ function CardContent({
 }) {
   return (
     <div
-      data-slot="card-content"
+      data-slot="CardContent"
       className={cn("px-(--card-spacing)", className)}
       {...props}
     />
@@ -98,7 +98,7 @@ function CardFooter({
 }) {
   return (
     <div
-      data-slot="card-footer"
+      data-slot="CardFooter"
       className={cn(
         "flex items-center rounded-b-xl border-t border-[#E98B50]/30 bg-[#E98B50]/15 p-(--card-spacing)",
         className
@@ -109,7 +109,7 @@ function CardFooter({
 }
 
 export {
-  Card,
+  card as Card,
   CardHeader,
   CardFooter,
   CardTitle,

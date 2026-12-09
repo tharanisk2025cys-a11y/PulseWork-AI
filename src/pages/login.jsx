@@ -20,7 +20,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/Card";
+} from "@/components/ui/card";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
