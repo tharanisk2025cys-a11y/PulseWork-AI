@@ -14,6 +14,10 @@ permissions:
   contents: read
 
 jobs:
+
+  # ==========================================
+  # 1. FRONTEND BUILD
+  # ==========================================
   frontend-build:
     name: Frontend Build
     runs-on: ubuntu-latest
@@ -35,6 +39,10 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+
+  # ==========================================
+  # 2. BACKEND JEST TESTS
+  # ==========================================
   backend-tests:
     name: Backend Jest Tests
     runs-on: ubuntu-latest
@@ -63,3 +71,38 @@ jobs:
 
       - name: Run backend Jest tests
         run: npm test -- --ci
+
+
+  # ==========================================
+  # 3. SNYK SECURITY SCAN
+  # ==========================================
+  snyk-security:
+    name: Snyk Security Scan
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Snyk CLI
+        run: npm install --global snyk
+
+      - name: Run complete Snyk vulnerability scan
+        id: snyk-full-scan
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --all-projects
+
+      - name: Enforce High and Critical vulnerability gate
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --all-projects --severity-threshold=high
