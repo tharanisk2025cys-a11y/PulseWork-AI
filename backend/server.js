@@ -50,7 +50,7 @@ const startServer = async () => {
     server.listen(PORT, () => {
       logger.info("PulseWorks AI Backend Started", {
         port: PORT,
-        clientUrl: process.env.CLIENT_URL,
+        clientUrl: process.env.CLIENT_URL || "https://pulsework-ai-1-em1g.onrender.com",
         socketIO: "enabled",
       });
     });
