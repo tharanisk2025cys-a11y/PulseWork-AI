@@ -1,31 +1,57 @@
 import axios from "axios";
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api"
+).replace(/\/+$/, "");
+
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: API_BASE_URL,
   withCredentials: true,
+  headers: {
+    Accept: "application/json",
+  },
 });
 
-// Attach per-tab JWT from sessionStorage so multiple tabs can stay logged in as different users
-API.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem("token");
+/* ======================================
+   Attach JWT to API Requests
+====================================== */
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+API.interceptors.request.use(
+  (config) => {
+    const token = sessionStorage.getItem("token");
 
-  return config;
-});
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+/* ======================================
+   Handle API Responses
+====================================== */
 
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      const publicPaths = ["/", "/login", "/signup", "/forgot-password"];
+      const publicPaths = [
+        "/",
+        "/login",
+        "/signup",
+        "/forgot-password",
+      ];
+
       if (!publicPaths.includes(window.location.pathname)) {
         sessionStorage.removeItem("token");
         sessionStorage.removeItem("user");
       }
     }
+
     return Promise.reject(error);
   }
 );

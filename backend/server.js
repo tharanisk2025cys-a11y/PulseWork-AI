@@ -1,4 +1,3 @@
-
 /* ======================================
    1. Load Environment Variables
 ====================================== */
@@ -47,18 +46,21 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    server.listen(PORT, () => {
+    server.listen(PORT, "0.0.0.0", () => {
       logger.info("PulseWorks AI Backend Started", {
         port: PORT,
-        clientUrl: process.env.CLIENT_URL || "https://pulsework-ai-1-em1g.onrender.com",
+        clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
         socketIO: "enabled",
       });
+
+      console.log(`Backend running on port ${PORT}`);
     });
   } catch (error) {
     logger.error("Failed to start server", {
       error: error.message,
     });
 
+    console.error("Failed to start backend:", error.message);
     process.exit(1);
   }
 };
