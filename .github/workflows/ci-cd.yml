@@ -1,5 +1,5 @@
 
-name: PulseWorks AI CI/CD Pipeline
+name: PulseWorks AI - CI Pipeline
 
 on:
   push:
@@ -10,24 +10,13 @@ on:
     branches:
       - main
 
-  workflow_dispatch:
-
 permissions:
   contents: read
 
-concurrency:
-  group: pulseworks-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-
-  # --------------------------------
-  # 1. FRONTEND CI
-  # --------------------------------
-  frontend-ci:
+  frontend-build:
     name: Frontend Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -46,17 +35,17 @@ jobs:
       - name: Build frontend
         run: npm run build
 
-  # --------------------------------
-  # 2. BACKEND CI
-  # --------------------------------
-  backend-ci:
-    name: Backend Tests
+  backend-tests:
+    name: Backend Jest Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
 
     defaults:
       run:
         working-directory: backend
+
+    env:
+      NODE_ENV: test
+      OPENAI_API_KEY: ci-placeholder-not-a-real-key
 
     steps:
       - name: Checkout repository
@@ -74,44 +63,3 @@ jobs:
 
       - name: Run backend Jest tests
         run: npm test -- --ci
-
-  # --------------------------------
-  # 3. DEPLOYMENT
-  # --------------------------------
-  deploy:
-    name: Deploy to Production
-    runs-on: ubuntu-latest
-
-    needs:
-      - frontend-ci
-      - backend-ci
-
-    if: >
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Trigger Vercel deployment
-        env:
-          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
-            echo "Vercel deployment hook is missing"
-            exit 1
-          fi
-
-          curl --fail --silent --show-error \
-            --request POST "$VERCEL_DEPLOY_HOOK_URL"
-
-      - name: Trigger Render deployment
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "Render deployment hook is missing"
-            exit 1
-          fi
-
-          curl --fail --silent --show-error \
-            --request POST "$RENDER_DEPLOY_HOOK_URL"
-
