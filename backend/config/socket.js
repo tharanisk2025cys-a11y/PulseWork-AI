@@ -10,12 +10,18 @@ let io;
    Configure Allowed Frontend Origins
 ====================================== */
 
+
 const allowedOrigins = [
   process.env.CLIENT_URL,
   ...(process.env.CLIENT_URLS || "").split(","),
 ]
-  .map((origin) => origin.trim().replace(/\/$/, ""))
-  .filter(Boolean);
+  .filter((origin) => typeof origin === "string" && origin.trim() !== "")
+  .map((origin) => origin.trim().replace(/\/$/, ""));
+
+if (process.env.NODE_ENV !== "production") {
+  allowedOrigins.push("http://localhost:5173");
+}
+
 
 if (process.env.NODE_ENV !== "production") {
   allowedOrigins.push("http://localhost:5173");
