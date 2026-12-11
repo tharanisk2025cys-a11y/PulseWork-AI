@@ -1,6 +1,7 @@
-
-const { index } = require("../config/pinecone");
+const { getPineconeIndex } = require("../config/pinecone");
 const { randomUUID } = require("crypto");
+
+const index = getPineconeIndex();
 
 // Split extracted document text into overlapping chunks.
 const chunkText = (text, chunkSize = 3500, overlap = 400) => {

@@ -1,25 +1,38 @@
 
 const { Pinecone } = require("@pinecone-database/pinecone");
 
-if (!process.env.PINECONE_API_KEY) {
-  throw new Error("PINECONE_API_KEY is missing from backend .env");
-}
+let pinecone = null;
+let index = null;
 
-if (!process.env.PINECONE_INDEX_NAME) {
-  throw new Error("PINECONE_INDEX_NAME is missing from backend .env");
-}
+const getPineconeIndex = () => {
+  if (index) {
+    return index;
+  }
 
-if (!process.env.PINECONE_INDEX_HOST) {
-  throw new Error("PINECONE_INDEX_HOST is missing from backend .env");
-}
+  if (!process.env.PINECONE_API_KEY) {
+    throw new Error("PINECONE_API_KEY is missing");
+  }
 
-const pinecone = new Pinecone({
-  apiKey: process.env.PINECONE_API_KEY,
-});
+  if (!process.env.PINECONE_INDEX_NAME) {
+    throw new Error("PINECONE_INDEX_NAME is missing");
+  }
 
-const index = pinecone.index({
-  name: process.env.PINECONE_INDEX_NAME,
-  host: process.env.PINECONE_INDEX_HOST,
-});
+  if (!process.env.PINECONE_INDEX_HOST) {
+    throw new Error("PINECONE_INDEX_HOST is missing");
+  }
 
-module.exports = { pinecone, index };
+  pinecone = new Pinecone({
+    apiKey: process.env.PINECONE_API_KEY,
+  });
+
+  index = pinecone.index({
+    name: process.env.PINECONE_INDEX_NAME,
+    host: process.env.PINECONE_INDEX_HOST,
+  });
+
+  return index;
+};
+
+module.exports = {
+  getPineconeIndex,
+};
