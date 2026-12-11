@@ -1,7 +1,6 @@
+
 const { getPineconeIndex } = require("../config/pinecone");
 const { randomUUID } = require("crypto");
-
-const index = getPineconeIndex();
 
 // Split extracted document text into overlapping chunks.
 const chunkText = (text, chunkSize = 3500, overlap = 400) => {
@@ -31,6 +30,9 @@ const storeDocumentChunks = async ({
   projectId,
   uploadedBy,
 }) => {
+  // Initialize Pinecone only when document storage is requested.
+  const index = getPineconeIndex();
+
   const chunks = chunkText(text);
 
   if (!chunks.length) {
@@ -71,6 +73,9 @@ const retrieveProjectChunks = async ({
   documentId = null,
   topK = 6,
 }) => {
+  // Initialize Pinecone only when retrieval is requested.
+  const index = getPineconeIndex();
+
   const filter = {
     projectId: {
       $eq: projectId.toString(),
