@@ -1,4 +1,3 @@
-
 const express = require("express");
 const multer = require("multer");
 
@@ -9,6 +8,8 @@ const {
   generateTaskSummary,
   processDocument,
   askAboutProjects,
+  askAboutProjectDocuments,
+  getDocumentProjects,
 } = require("../controllers/aiController");
 
 const {
@@ -16,7 +17,7 @@ const {
   authorize,
 } = require("../middleware/authMiddleware");
 
-// In-memory document upload
+// In-memory document upload.
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -38,7 +39,7 @@ const upload = multer({
   },
 });
 
-// Existing project description generation
+// Generate project description.
 router.post(
   "/generate-project-description",
   protect,
@@ -46,7 +47,7 @@ router.post(
   generateProjectDescription
 );
 
-// AI task summaries
+// Generate task summaries.
 router.post(
   "/task-summary",
   protect,
@@ -54,7 +55,15 @@ router.post(
   generateTaskSummary
 );
 
-// Document assistant
+// Get projects accessible to the logged-in user.
+router.get(
+  "/document-projects",
+  protect,
+  authorize("admin", "manager", "employee"),
+  getDocumentProjects
+);
+
+// Upload and analyze documents using Pinecone RAG.
 router.post(
   "/document-assistant",
   protect,
@@ -63,7 +72,7 @@ router.post(
   processDocument
 );
 
-// Ask AI about projects
+// Ask AI about project database records.
 router.post(
   "/ask-projects",
   protect,
@@ -71,7 +80,15 @@ router.post(
   askAboutProjects
 );
 
-// Handle Multer errors
+// Ask AI about previously uploaded project documents.
+router.post(
+  "/ask-project-documents",
+  protect,
+  authorize("admin", "manager", "employee"),
+  askAboutProjectDocuments
+);
+
+// Multer error handling.
 router.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {
     return res.status(400).json({
@@ -83,7 +100,10 @@ router.use((error, req, res, next) => {
     });
   }
 
-  if (error.message === "Only PDF and DOCX files are allowed") {
+  if (
+    error.message ===
+    "Only PDF and DOCX files are allowed"
+  ) {
     return res.status(400).json({
       success: false,
       message: error.message,
